@@ -1,0 +1,212 @@
+openapi: "3.0.2"
+info:
+  title: API Produk UMKM
+  description: API untuk mengelola data produk dan kategori, termasuk menambah, memperbarui, menghapus, serta menampilkan daftar produk UMKM.
+  version: "1.0.0"
+  contact:
+    name: Admin API Produk
+    email: admin@tokoku.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+
+servers:
+  - url: https://api.tokoku.com/v1
+    description: Production server
+  - url: https://api-staging.tokoku.com/v1
+    description: Staging server
+
+tags:
+  - name: Produk
+    description: Endpoint untuk mengelola data produk
+  - name: Kategori
+    description: Endpoint untuk mengelola data kategori produk
+
+paths:
+  /produk:
+    get:
+      tags:
+        - Produk
+      summary: Mendapatkan daftar produk
+      description: Mengambil semua data produk yang tersedia di sistem, termasuk kategori dan gambar
+      operationId: getProduk
+      responses:
+        '200':
+          description: Daftar produk berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/produk'
+
+    post:
+      tags:
+        - Produk
+      summary: Menambahkan produk baru dengan upload gambar
+      description: Menambahkan data produk baru ke sistem dengan file gambar
+      operationId: addProduk
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/produkInput'
+      responses:
+        '200':
+          description: Produk berhasil ditambahkan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/produk'
+
+  /produk/{id}:
+    put:
+      tags:
+        - Produk
+      summary: Memperbarui data produk
+      description: Mengubah data produk yang sudah ada, termasuk mengganti gambar produk
+      operationId: updateProduk
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID produk yang akan diperbarui
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/produkInput'
+      responses:
+        '200':
+          description: Data produk berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/produk'
+
+    delete:
+      tags:
+        - Produk
+      summary: Menghapus produk berdasarkan ID
+      description: Menghapus data produk tertentu dari sistem
+      operationId: deleteProduk
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID produk yang akan dihapus
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Produk berhasil dihapus
+
+  /kategori:
+    get:
+      tags:
+        - Kategori
+      summary: Mendapatkan daftar kategori
+      description: Mengambil semua kategori produk yang tersedia
+      operationId: getKategori
+      responses:
+        '200':
+          description: Daftar kategori berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/kategori'
+
+    post:
+      tags:
+        - Kategori
+      summary: Menambahkan kategori baru
+      description: Menambahkan data kategori baru ke dalam sistem
+      operationId: addKategori
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/kategori'
+      responses:
+        '200':
+          description: Kategori berhasil ditambahkan
+
+components:
+  schemas:
+    produk:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID unik produk
+          example: "12345"
+        nama:
+          type: string
+          description: Nama produk
+          example: "Brownies Singkong"
+        harga:
+          type: number
+          description: Harga produk dalam rupiah
+          example: 95000
+        deskripsi:
+          type: string
+          description: Deskripsi singkat produk
+          example: "Brownies singkong gluten-free menggunakan tepung singkong dan parutan singkong utuh"
+        gambar:
+          type: string
+          format: uri
+          description: URL lokasi penyimpanan gambar produk
+          example: "https://cdn.tokoku.com/images/brownies-singkong.jpg"
+        kategori:
+          $ref: '#/components/schemas/kategori'
+
+    produkInput:
+      type: object
+      required:
+        - nama
+        - harga
+        - deskripsi
+        - kategori_id
+      properties:
+        nama:
+          type: string
+          description: Nama produk
+          example: "Lidah Kucing"
+        harga:
+          type: number
+          description: Harga produk dalam rupiah
+          example: 35000
+        deskripsi:
+          type: string
+          description: Deskripsi singkat produk
+          example: "Lidah Kucing mempunyai citarasa manis yang legit dan bercampur rasa gurih yang balence"
+        kategori_id:
+          type: string
+          description: ID kategori tempat produk ini masuk
+          example: "cat01"
+        gambar:
+          type: string
+          format: binary
+          description: File gambar produk (opsional)
+    kategori:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID unik kategori
+          example: "cat01"
+        nama:
+          type: string
+          description: Nama kategori produk
+          example: "Makanan Ringan"
+        deskripsi:
+          type: string
+          description: Penjelasan singkat tentang kategori produk
+          example: "Berisi produk-produk makanan ringan khas daerah"

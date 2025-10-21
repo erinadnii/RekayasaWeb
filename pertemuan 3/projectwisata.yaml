@@ -1,0 +1,232 @@
+openapi: "3.0.2"
+info:
+  title: API Wisata
+  description: API untuk mengelola data wisata seperti destinasi, ulasan, dan rekomendasi wisata
+  version: '1.0.0'
+  termsOfService: http://swagger.io/terms/
+  contact:
+    name: Admin API Wisata
+    email: Admin@wisata.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+servers:
+  - url: https://api.wisata.com/v1
+    description: Production server
+  - url: https://api-staging.wisata.com/v1
+    description: Staging server
+tags:
+  - name: Destinasi
+    description: Endpoint terkait dengan pengelolaan destinasi wisata
+  - name: Ulasan
+    description: Endpoint untuk mengelola ulasan dari pengguna
+  - name: Rekomendasi
+    description: Endpoint untuk mendapatkan rekomendasi destinasi wisata
+paths:
+  /destinasi:
+    get:
+      tags:
+        - Destinasi
+      summary: Mendapatkan daftar destinasi wisata
+      description: Mengambil semua destinasi wisata yang terdaftar
+      operationId: getDestinasi
+      responses:
+        '200':
+          description: Daftar destinasi berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Destinasi'
+        '404':
+          description: Destinasi tidak ditemukan
+        '500':
+          description: Kesalahan server
+    post:
+      tags:
+        - Destinasi
+      summary: Menambah destinasi wisata baru
+      description: Menambahkan destinasi ke dalam daftar
+      operationId: addDestinasi
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DestinasiInput'
+      responses:
+        '201':
+          description: Destinasi berhasil ditambahkan
+        '400':
+          description: Data tidak valid
+  /destinasi/{id}:
+    get:
+      tags:
+        - Destinasi
+      summary: Mendapat detail destinasi
+      description: Mendapatkan informasi detail destinasi wisata berdasarkan ID
+      operationId: getDestinasiById
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID destinasi
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Detail destinasi berhasil diambil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Destinasi'
+        '404':
+          description: Destinasi tidak ditemukan
+        '500':
+          description: Kesalahan server
+    put:
+      tags:
+        - Destinasi
+      summary: Memperbarui data destinasi wisata
+      description: Memperbarui informasi destinasi wisata berdasarkan ID
+      operationId: updateDestinasi
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID destinasi yang akan diperbarui
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DestinasiInput'
+      responses:
+        '200':
+          description: Data destinasi berhasil diperbarui
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Destinasi'
+        '400':
+          description: Data tidak valid
+        '404':
+          description: Destinasi tidak ditemukan
+        '500':
+          description: Kesalahan server
+    delete:
+      tags:
+        - Destinasi
+      summary: Menghapus destinasi wisata
+      description: Menghapus destinasi wisata berdasarkan ID
+      operationId: deleteDestinasi
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: ID destinasi yang akan dihapus
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Destinasi berhasil dihapus
+        '404':
+          description: Destinasi tidak ditemukan
+        '500':
+          description: Kesalahan server
+  /ulasan:
+    get:
+      tags:
+        - Ulasan
+      summary: Mendapatkan daftar ulasan
+      description: Mengambil semua ulasan dari pengguna untuk destinasi wisata
+      operationId: getUlasan
+      responses:
+        '200':
+          description: Daftar ulasan berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ulasan'
+        '404':
+          description: Tidak ada ulasan ditemukan
+        '500':
+          description: Kesalahan server
+  /rekomendasi:
+    get:
+      tags:
+        - Rekomendasi
+      summary: Mendapatkan rekomendasi destinasi wisata
+      description: Mengambil daftar rekomendasi destinasi wisata berdasarkan rating tertinggi
+      operationId: getRekomendasi
+      responses:
+        '200':
+          description: Daftar rekomendasi berhasil diambil
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Destinasi'
+        '500':
+          description: Kesalahan server
+components:
+  schemas:
+    Destinasi:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID unik destinasi
+        nama:
+          type: string
+          description: Nama destinasi wisata
+        lokasi:
+          type: string
+          description: Lokasi destinasi wisata
+        deskripsi:
+          type: string
+          description: Deskripsi destinasi wisata
+        rating:
+          type: number
+          format: float
+          description: Rating rata-rata destinasi
+    DestinasiInput:
+      type: object
+      properties:
+        nama:
+          type: string
+          description: Nama destinasi wisata
+        lokasi:
+          type: string
+          description: Lokasi destinasi wisata
+        deskripsi:
+          type: string
+          description: Deskripsi destinasi wisata
+      required:
+        - nama
+        - lokasi
+    Ulasan:
+      type: object
+      properties:
+        id:
+          type: string
+          description: ID ulasan
+        idDestinasi:
+          type: string
+          description: ID destinasi yang diulas
+        namaPengguna:
+          type: string
+          description: Nama pengguna yang memberikan ulasan
+        komentar:
+          type: string
+          description: Isi ulasan
+        rating:
+          type: number
+          format: float
+          description: Nilai rating yang diberikan
